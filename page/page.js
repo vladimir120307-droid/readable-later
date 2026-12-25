@@ -116,7 +116,7 @@ function list(report) {
       for (const m of opened.has(key) ? all : all.slice(0, 12)) {
         const icon = picture('i-' + (kind === 'later' && when === 'later' ? 'letter' : kind))
         const to = m.port && ![443, 80, 53].includes(m.port) ? `${m.to}:${m.port}` : m.to
-        const how = m.count > 1 ? `${m.how || 'port ' + m.port} (${m.count} times)` : m.how || 'port ' + m.port
+        const how = (m.how || 'port ' + m.port) + (m.count > 1 ? ` \u00d7\u2060${m.count}` : '')
         const row = make('tr', '', make('td', 'icon', icon))
         if (senders) row.append(make('td', 'from', m.from))
         row.append(make('td', 'to', to), make('td', 'how', how), make('td', 'size', size(m.bytes)))

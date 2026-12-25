@@ -63,7 +63,7 @@ figcaption b { display: block; font-size: 32px; font-weight: 780; letter-spacing
 figcaption strong { font-weight: 700 }
 figcaption span { display: block; font-size: 15px; color: var(--soft); margin-top: 2px }
 
-.group { border-top: 1px solid var(--line); padding: 26px 0 30px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 10px 48px }
+.group { border-top: 1px solid var(--line); padding: 26px 0 30px; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 10px 42px }
 #list { margin-top: 34px }
 .group h3 { font-size: 21px; letter-spacing: -.008em; line-height: 1.25; margin: 0 0 8px }
 .group > div:first-child p { font-size: 15.5px; line-height: 1.5; color: var(--soft) }
@@ -75,9 +75,9 @@ tr:first-child td { border-top: 0 }
 td.icon { width: 44px; vertical-align: middle }
 td.icon svg { width: 30px; height: 20px; display: block }
 td.from, td.to { font: 16px/1.35 Typed, monospace; overflow-wrap: anywhere }
-td.from { font-weight: 700; width: 26% }
-td.how { font-size: 15px; width: 33% }
-td.size { font-size: 15px; text-align: right; white-space: nowrap; padding-right: 0; font-variant-numeric: tabular-nums; width: 84px }
+td.from { font-weight: 700; width: 24% }
+td.how { font-size: 15px; width: 32% }
+td.size { font-size: 15px; text-align: right; white-space: nowrap; padding-right: 0; font-variant-numeric: tabular-nums; width: 74px }
 .more { font: 600 15px Text, sans-serif; color: var(--blue); background: none; border: 0; padding: 10px 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: .15em }
 
 #wrong { background: #fff; border-left: 8px solid var(--red); padding: 14px 18px; margin: 28px 0; max-width: none; white-space: pre-wrap }

@@ -12,6 +12,10 @@ use windows_sys::Win32::Foundation::CloseHandle;
 use windows_sys::Win32::NetworkManagement::IpHelper::{GetExtendedTcpTable, GetExtendedUdpTable, TCP_TABLE_OWNER_PID_ALL, UDP_TABLE_OWNER_PID};
 use windows_sys::Win32::Networking::WinSock::{AF_INET, AF_INET6};
 use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
+use windows_sys::Win32::System::Services::{
+    CloseServiceHandle, EnumServicesStatusExW, OpenSCManagerW, ENUM_SERVICE_STATUS_PROCESSW, SC_MANAGER_ENUMERATE_SERVICE, SERVICE_ACTIVE,
+    SERVICE_WIN32,
+};
 use windows_sys::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows_sys::Win32::UI::Shell::{IsUserAnAdmin, ShellExecuteW};
 
@@ -126,25 +130,29 @@ pub fn start(watch: Arc<Mutex<Watch>>, _: Option<String>) -> Result<String, Stri
 
 /// Which program has which port open.
 #[derive(Default)]
-struct Programs {
+pub struct Programs {
     ports: HashMap<(bool, u16), Vec<(IpAddr, u32)>>,
     names: HashMap<u32, String>,
+    read: Option<Instant>,
     /// When the lists may be read again.
     next: Option<Instant>,
 }
 
 impl Programs {
-    fn find(&mut self, udp: bool, address: IpAddr, port: u16) -> Option<String> {
+    pub fn find(&mut self, udp: bool, address: IpAddr, port: u16) -> Option<String> {
         if port == 0 {
             return None;
         }
-        let known = self.known(udp, address, port).or_else(|| {
+        // a port can belong to somebody else after a while
+        let old = self.read.is_none_or(|t| t.elapsed().as_millis() > 500);
+        let known = self.known(udp, address, port).filter(|_| !old).or_else(|| {
             let now = Instant::now();
             if self.next.is_some_and(|t| now < t) {
                 return None;
             }
             self.refresh();
-            self.next = Some(Instant::now() + 3 * now.elapsed());
+            self.read = Some(now);
+            self.next = Some(Instant::now() + 2 * now.elapsed());
             self.known(udp, address, port)
         })?;
         if known == 0 {
@@ -197,6 +205,27 @@ impl Programs {
     }
 }
 
+/// The name of the service in a process, if there is only one.
+fn service(process: u32) -> Option<String> {
+    let mut list = vec![0u64; 1 << 16];
+    let (mut missing, mut count, mut next) = (0, 0, 0);
+    unsafe {
+        let manager = OpenSCManagerW(std::ptr::null(), std::ptr::null(), SC_MANAGER_ENUMERATE_SERVICE);
+        let room = (list.len() * 8) as u32;
+        let (all, running) = (SERVICE_WIN32, SERVICE_ACTIVE);
+        let done = EnumServicesStatusExW(manager, 0, all, running, list.as_mut_ptr().cast(), room, &mut missing, &mut count, &mut next, std::ptr::null());
+        CloseServiceHandle(manager);
+        if done == 0 {
+            return None;
+        }
+        let services = std::slice::from_raw_parts(list.as_ptr().cast::<ENUM_SERVICE_STATUS_PROCESSW>(), count as usize);
+        let mut here = services.iter().filter(|s| s.ServiceStatusProcess.dwProcessId == process);
+        let (Some(one), None) = (here.next(), here.next()) else { return None };
+        let length = (0..).take_while(|&i| *one.lpDisplayName.add(i) != 0).count();
+        Some(String::from_utf16_lossy(std::slice::from_raw_parts(one.lpDisplayName, length)))
+    }
+}
+
 /// The file name of a program.
 fn name(process: u32) -> String {
     let mut path = [0u16; 1024];
@@ -213,6 +242,8 @@ fn name(process: u32) -> String {
     let path = String::from_utf16_lossy(&path[..length as usize]);
     match path.rsplit('\\').next() {
         Some("") | None => "Windows".into(),
+        // the host of the services of Windows
+        Some(file) if file.eq_ignore_ascii_case("svchost.exe") => service(process).unwrap_or(file.into()),
         Some(file) => file.into(),
     }
 }

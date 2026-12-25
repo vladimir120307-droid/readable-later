@@ -1,0 +1,57 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # one file that runs on every Linux
+          - { os: ubuntu-latest, name: linux, target: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, name: linux-arm64, target: aarch64-unknown-linux-musl }
+          - { os: windows-latest, name: windows, target: x86_64-pc-windows-msvc }
+          - { os: macos-latest, name: macos, target: aarch64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      # so that the program for Windows does not need anything else either
+      RUSTFLAGS: ${{ matrix.name == 'windows' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup target add ${{ matrix.target }}
+      - run: cargo test --release --target ${{ matrix.target }}
+      - run: cargo build --release --target ${{ matrix.target }}
+      - name: Watch a real program
+        if: matrix.name != 'macos'
+        run: python3 tests/live.py target/${{ matrix.target }}/release/readable-later || python tests/live.py target/${{ matrix.target }}/release/readable-later
+      - name: Pack it
+        run: |
+          mkdir readable-later dist && cp README.md LICENSE readable-later/
+          cp target/${{ matrix.target }}/release/readable-later${{ matrix.name == 'windows' && '.exe' || '' }} readable-later/
+          if [ ${{ matrix.name }} = windows ]; then 7z a dist/readable-later-windows.zip readable-later; else tar czf dist/readable-later-${{ matrix.name }}.tar.gz readable-later; fi
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.name }}
+          path: dist
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create ${{ github.ref_name }} dist/* --repo ${{ github.repository }} --title ${{ github.ref_name }} --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

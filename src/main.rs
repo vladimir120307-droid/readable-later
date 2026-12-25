@@ -131,3 +131,44 @@ fn table(r: &Report) -> String {
     }
     if out.is_empty() { "No traffic.".into() } else { out.trim_end().into() }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use std::net::{TcpListener, TcpStream, UdpSocket};
+
+    #[cfg(any(windows, target_os = "linux"))]
+    #[test]
+    fn knows_which_program_it_is() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let stream = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let datagrams = UdpSocket::bind("0.0.0.0:0").unwrap();
+        for (udp, port) in [(false, stream.local_addr().unwrap().port()), (true, datagrams.local_addr().unwrap().port())] {
+            let name = live::Programs::default().find(udp, [127, 0, 0, 1].into(), port).unwrap();
+            assert!(name.starts_with("readable_later"), "{name}");
+        }
+    }
+
+    #[test]
+    fn shows_the_page_only_to_those_who_know_its_address() {
+        let server = serve::Server::new().unwrap();
+        let address = server.address();
+        let (host, key) = address.strip_prefix("http://").unwrap().trim_end_matches('/').split_once('/').unwrap();
+        let (host, key) = (host.to_string(), key.to_string());
+        std::thread::spawn(|| server.run(Default::default()));
+        let get = |path: String, name: &str| {
+            let mut s = TcpStream::connect(&host).unwrap();
+            write!(s, "GET {path} HTTP/1.1\r\nHost: {name}\r\n\r\n").unwrap();
+            let mut all = String::new();
+            s.read_to_string(&mut all).unwrap();
+            all
+        };
+        let page = get(format!("/{key}/"), &host);
+        assert!(page.starts_with("HTTP/1.1 200") && page.contains("<html data-live"));
+        assert!(get(format!("/{key}/report"), &host).contains("\"mail\":[]"));
+        for (path, name) in [("/".into(), host.as_str()), ("/report".into(), &host), (format!("/{key}/report"), "evil.example"), (format!("/{key}/../key"), &host)] {
+            assert!(get(path, name).starts_with("HTTP/1.1 404"));
+        }
+    }
+}

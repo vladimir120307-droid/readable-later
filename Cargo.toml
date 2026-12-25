@@ -2,6 +2,7 @@
 name = "readable-later"
 version = "1.0.0"
 edition = "2021"
+rust-version = "1.82"
 description = "Shows which of your programs send mail that a quantum computer can open later"
 license = "MIT"
 repository = "https://github.com/vladimir120307-droid/readable-later"
@@ -27,7 +28,9 @@ windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_NetworkManagement_IpHelper",
     "Win32_Networking_WinSock",
+    "Win32_Security",
     "Win32_System_LibraryLoader",
+    "Win32_System_Services",
     "Win32_System_Threading",
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",

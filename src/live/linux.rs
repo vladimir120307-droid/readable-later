@@ -4,6 +4,7 @@ use readable_later::{capture::Packet, Watch};
 use std::collections::HashMap;
 use std::ffi::CString;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
@@ -79,37 +80,46 @@ pub fn open(address: &str) {
 
 /// Which program has which port open.
 #[derive(Default)]
-struct Programs {
+pub struct Programs {
     /// UDP or not, port → addresses and the number of the socket.
     sockets: HashMap<(bool, u16), Vec<(IpAddr, u64)>>,
     owners: HashMap<u64, String>,
+    read: Option<Instant>,
     /// When the lists may be read again. It takes a while on busy computers.
     next: Option<Instant>,
 }
 
 impl Programs {
-    fn find(&mut self, udp: bool, address: IpAddr, port: u16) -> Option<String> {
+    pub fn find(&mut self, udp: bool, address: IpAddr, port: u16) -> Option<String> {
         if port == 0 {
             return None;
         }
-        self.known(udp, address, port).or_else(|| {
-            let now = Instant::now();
-            if self.next.is_some_and(|t| now < t) {
-                return None;
-            }
-            self.refresh();
-            self.next = Some(Instant::now() + 3 * now.elapsed());
-            self.known(udp, address, port)
-        })
+        // a port can belong to somebody else after a while
+        let old = self.read.is_none_or(|t| t.elapsed().as_millis() > 500);
+        let known = self.socket(udp, address, port).filter(|_| !old).and_then(|s| self.owners.get(&s));
+        if known.is_some() {
+            return known.cloned();
+        }
+        let now = Instant::now();
+        if self.next.is_some_and(|t| now < t) {
+            return None;
+        }
+        self.read_sockets();
+        let socket = self.socket(udp, address, port);
+        if let Some(socket) = socket.filter(|s| !self.owners.contains_key(s)) {
+            self.read_owners(socket);
+        }
+        self.read = Some(now);
+        self.next = Some(Instant::now() + 2 * now.elapsed());
+        self.owners.get(&socket?).cloned()
     }
 
-    fn known(&self, udp: bool, address: IpAddr, port: u16) -> Option<String> {
+    fn socket(&self, udp: bool, address: IpAddr, port: u16) -> Option<u64> {
         let list = self.sockets.get(&(udp, port))?;
-        let here = list.iter().find(|s| s.0 == address).or_else(|| list.iter().find(|s| s.0.is_unspecified()))?;
-        self.owners.get(&here.1).cloned()
+        list.iter().find(|s| s.0 == address).or_else(|| list.iter().find(|s| s.0.is_unspecified())).map(|s| s.1)
     }
 
-    fn refresh(&mut self) {
+    fn read_sockets(&mut self) {
         self.sockets.clear();
         for (file, udp) in [("tcp", false), ("tcp6", false), ("udp", true), ("udp6", true)] {
             let table = std::fs::read_to_string(format!("/proc/net/{file}")).unwrap_or_default();
@@ -119,24 +129,33 @@ impl Programs {
                 }
             }
         }
-        self.owners.clear();
-        for process in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
-            if !process.file_name().to_string_lossy().starts_with(|c: char| c.is_ascii_digit()) {
-                continue;
-            }
+    }
+
+    /// Goes through the programs until the owner of a socket is found. The newest programs come first.
+    fn read_owners(&mut self, wanted: u64) {
+        let all = std::fs::read_dir("/proc").into_iter().flatten().flatten();
+        let mut numbers: Vec<u32> = all.filter_map(|p| p.file_name().to_str()?.parse().ok()).collect();
+        numbers.sort_unstable_by(|a, b| b.cmp(a));
+        for process in numbers.into_iter().map(|n| PathBuf::from(format!("/proc/{n}"))) {
             let mut name = None;
-            for file in std::fs::read_dir(process.path().join("fd")).into_iter().flatten().flatten() {
+            for file in std::fs::read_dir(process.join("fd")).into_iter().flatten().flatten() {
                 let link = std::fs::read_link(file.path()).unwrap_or_default();
                 let number = link.to_str().and_then(|l| l.strip_prefix("socket:[")?.strip_suffix(']')?.parse().ok());
                 if let Some(number) = number {
-                    let name = name.get_or_insert_with(|| {
-                        std::fs::read_to_string(process.path().join("comm")).unwrap_or_default().trim().to_string()
-                    });
-                    self.owners.insert(number, name.clone());
+                    self.owners.insert(number, name.get_or_insert_with(|| self::name(&process)).clone());
                 }
+            }
+            if self.owners.contains_key(&wanted) {
+                return;
             }
         }
     }
+}
+
+/// The file name of a program. The name that a program gives itself can be another one in each of its threads.
+fn name(process: &Path) -> String {
+    let file = std::fs::read_link(process.join("exe")).ok().and_then(|f| Some(f.file_name()?.to_str()?.trim_end_matches(" (deleted)").to_string()));
+    file.unwrap_or_else(|| std::fs::read_to_string(process.join("comm")).unwrap_or_default().trim().into())
 }
 
 /// An address as /proc/net writes it: groups of four bytes, each group backwards.
