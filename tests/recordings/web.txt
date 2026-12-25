@@ -1,0 +1,13 @@
+www.cloudflare.com	Negotiated TLS1.3 group: X25519MLKEM768	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+www.google.com	Negotiated TLS1.3 group: X25519MLKEM768	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+github.com	Peer Temp Key: X25519, 253 bits	New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+en.wikipedia.org	Negotiated TLS1.3 group: X25519MLKEM768	New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+www.python.org	Negotiated TLS1.3 group: X25519MLKEM768	New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+www.debian.org	Negotiated TLS1.3 group: X25519MLKEM768	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+pypi.org	Server Temp Key: X25519, 253 bits	New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+www.rust-lang.org	Peer Temp Key: X25519, 253 bits	New, TLSv1.2, Cipher is ECDHE-RSA-CHACHA20-POLY1305
+smtp.fastmail.com	Negotiated TLS1.3 group: X25519MLKEM768	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+cloudflare-quic.com	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+info.cern.ch	not encrypted
+github.com	debug1: kex: algorithm: mlkem768x25519-sha256
+github.com	debug1: kex: algorithm: curve25519-sha256

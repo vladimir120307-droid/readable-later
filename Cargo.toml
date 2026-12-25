@@ -1,0 +1,37 @@
+[package]
+name = "readable-later"
+version = "1.0.0"
+edition = "2021"
+description = "Shows which of your programs send mail that a quantum computer can open later"
+license = "MIT"
+repository = "https://github.com/vladimir120307-droid/readable-later"
+keywords = ["post-quantum", "tls", "pcap", "privacy", "network"]
+categories = ["network-programming", "command-line-utilities", "wasm"]
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[dependencies]
+aes = { version = "0.9.4", default-features = false }
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"] }
+hkdf = "0.13.0"
+sha2 = { version = "0.11.3", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinSock",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

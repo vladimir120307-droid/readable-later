@@ -1,0 +1,20 @@
+hybrid.test	Negotiated TLS1.3 group: X25519MLKEM768	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+hybrid-p256.test	Negotiated TLS1.3 group: SecP256r1MLKEM768	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+hybrid-p384.test	Negotiated TLS1.3 group: SecP384r1MLKEM1024	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+only-mlkem.test	Negotiated TLS1.3 group: MLKEM768	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+old-server.test	Peer Temp Key: X25519, 253 bits	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+old-client.test	Peer Temp Key: X25519, 253 bits	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+other-group.test	Peer Temp Key: ECDH, secp384r1, 384 bits	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+other-group-hybrid.test	Negotiated TLS1.3 group: X25519MLKEM768	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+tls12-server.test	Peer Temp Key: X25519, 253 bits	New, TLSv1.2, Cipher is ECDHE-RSA-AES256-GCM-SHA384
+tls12-dhe.test	Peer Temp Key: DH, 2048 bits	New, TLSv1.2, Cipher is DHE-RSA-AES128-GCM-SHA256
+tls12-rsa.test	New, TLSv1.2, Cipher is AES128-GCM-SHA256
+tls12-client.test	Peer Temp Key: ECDH, prime256v1, 256 bits	New, TLSv1.2, Cipher is ECDHE-RSA-AES256-GCM-SHA384
+tls12-no-encryption.test	New, TLSv1.2, Cipher is NULL-SHA256
+tls12-psk.test	New, TLSv1.2, Cipher is PSK-AES128-GCM-SHA256
+dtls12.test	Peer Temp Key: ECDH, prime256v1, 256 bits	New, TLSv1.2, Cipher is ECDHE-RSA-AES256-GCM-SHA384
+starttls.test	Peer Temp Key: X25519, 253 bits	New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+ssh	debug1: kex: algorithm: mlkem768x25519-sha256
+ssh	debug1: kex: algorithm: sntrup761x25519-sha512
+ssh	debug1: kex: algorithm: curve25519-sha256
+ssh	debug1: kex: algorithm: ecdh-sha2-nistp256

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>readable-later</title>
+<meta name="description" content="Shows which connections in a recording of network traffic a quantum computer can open later. The recording stays in the browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:">
+<meta property="og:title" content="Which of your mail can be opened later?">
+<meta property="og:description" content="Shows which of your programs send traffic that a quantum computer can read later.">
+<meta property="og:image" content="https://vladimir120307-droid.github.io/readable-later/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c79f70' d='M1 6h30v20H1z'/%3E%3Cpath fill='none' stroke='%237d5a30' stroke-width='1.5' d='m1 6 15 11L31 6'/%3E%3Ccircle cx='16' cy='17' r='5' fill='%23a61f1a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<svg class="store" aria-hidden="true">
+  <defs>
+    <pattern id="air" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)">
+      <path fill="#fff" d="M0 0h36v36H0z"/><path fill="#c5352b" d="M0 0h9v36H0z"/><path fill="#1f5596" d="M18 0h9v36h-9z"/>
+    </pattern>
+    <symbol id="stamp" viewBox="0 0 30 36">
+      <path fill="#fff" stroke="#b9b3a2" stroke-width=".6" d="M0 0h30v36H0z" stroke-dasharray="1.6 1.4"/>
+      <path fill="#e2b34a" d="M3 3h24v30H3z"/><circle cx="15" cy="15" r="5.5" fill="#c5352b"/><path fill="#1f5596" d="M3 21c4-3 8 3 12 0s8 3 12 0v12H3z"/>
+    </symbol>
+    <symbol id="card" viewBox="0 0 260 164">
+      <path fill="#fdfcf7" d="M0 0h260v164H0z"/><path stroke="#b9b3a2" d="M146 16v132M158 92h88M158 112h88M158 132h88"/>
+      <use href="#stamp" x="216" y="12" width="32" height="38"/>
+      <g class="typed"><text x="12" y="34">The key is</text><text x="12" y="54">under the blue</text><text x="12" y="74">flower pot.</text><text x="12" y="104">We are away</text><text x="12" y="124">until Sunday!</text></g>
+    </symbol>
+    <symbol id="thin" viewBox="0 0 260 164">
+      <path fill="url(#air)" d="M0 0h260v164H0z"/><path fill="#dcebf6" d="M9 9h242v146H9z"/>
+      <g class="typed shine"><text x="26" y="40">Dear doctor,</text><text x="26" y="62">the test came back.</text><text x="26" y="84">Nobody at work</text><text x="26" y="106">knows about it yet.</text><text x="26" y="136">Please call me</text></g>
+      <use href="#stamp" x="208" y="18" width="32" height="38"/>
+      <path fill="#1f5596" d="M20 18h74v22H20z"/><text class="label" x="57" y="33">BY AIR MAIL</text>
+      <path stroke="#8fb0c8" d="M130 100h104M130 120h104M130 140h64"/>
+    </symbol>
+    <symbol id="letter" viewBox="0 0 230 190">
+      <path fill="#fff" d="M0 0h230v190H0z"/><path stroke="#dfe6ea" d="M0 64h230M0 128h230"/>
+      <g class="typed"><text x="18" y="36">Dear doctor,</text><text x="18" y="64">the test came back.</text><text x="18" y="86">Nobody at work</text><text x="18" y="108">knows about it yet.</text><text x="18" y="138">Please call me</text><text x="18" y="160">at home.</text></g>
+    </symbol>
+    <symbol id="sealed" viewBox="0 0 260 164">
+      <path fill="#c79f70" d="M0 0h260v164H0z"/><path fill="none" stroke="#8d6a3f" stroke-width="1.5" d="m0 164 100-82M260 164 160 82"/>
+      <path fill="#d2ad80" stroke="#8d6a3f" stroke-width="1.5" d="M0 0h260L130 98z"/>
+      <path fill="#a61f1a" d="M130 72c9-3 14 2 20 7s9 11 6 19-7 15-15 18-17 2-24-3-11-12-9-20 4-13 10-17 7-2 12-4z"/>
+      <circle cx="131" cy="95" r="15" fill="none" stroke="#7a130f" stroke-width="2"/><path fill="none" stroke="#7a130f" stroke-width="2.5" d="M124 96v-4a7 7 0 0 1 14 0v4m-17 0h20v9h-20z"/>
+    </symbol>
+    <symbol id="unknown" viewBox="0 0 260 164">
+      <path fill="#dfe5e2" stroke="#73847d" stroke-width="3" stroke-dasharray="10 7" d="M2 2h256v160H2z"/><text class="label ask" x="130" y="104">?</text>
+    </symbol>
+    <symbol id="i-open" viewBox="0 0 30 20"><path fill="#fdfcf7" stroke="#6d7b75" d="M.5.5h29v19H.5z"/><path stroke="#16241f" d="M4 6h10M4 9.5h12M4 13h8M19 13h7M19 16h7"/><path fill="#c5352b" d="M22 3h5v6h-5z"/></symbol>
+    <symbol id="i-later" viewBox="0 0 30 20"><path fill="url(#air)" d="M0 0h30v20H0z"/><path fill="#dcebf6" d="M3 3h24v14H3z"/><path stroke="#1f5596" d="M12 11h11M12 14h8"/></symbol>
+    <symbol id="i-letter" viewBox="0 0 30 20"><path fill="url(#air)" d="M0 8h30v12H0z"/><path fill="#fff" stroke="#6d7b75" d="M4.5.5h21v14h-21z"/><path stroke="#16241f" d="M8 4h13M8 7h14M8 10h9"/></symbol>
+    <symbol id="i-sealed" viewBox="0 0 30 20"><path fill="#c79f70" d="M0 0h30v20H0z"/><path fill="none" stroke="#7d5a30" d="m0 0 15 11L30 0"/><circle cx="15" cy="11" r="4" fill="#a61f1a"/></symbol>
+    <symbol id="i-unknown" viewBox="0 0 30 20"><path fill="none" stroke="#5b6d66" stroke-dasharray="3 2" d="M.5.5h29v19H.5z"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="intro web">
+    <h1>Somebody can keep your traffic today and open it later</h1>
+    <p>Encrypted connections start by agreeing on a key. The usual way of doing that can be undone by a large quantum computer, so whoever keeps a recording can read it one day. A newer way prevents this, but only if your program and the server both know it.</p>
+    <p>This page reads a recording of network traffic and shows which connections did it the new way.</p>
+  </div>
+  <div class="intro live">
+    <h1>What this computer sends</h1>
+    <p>Use your programs as always. Every connection shows up here with the program that opened it, and with the way it agreed on its key.</p>
+    <p>Connections that were open before are judged when they are opened again. To judge a program at once, close it and start it again.</p>
+  </div>
+  <label class="slot web" id="slot">
+    <input type="file" id="file" multiple>
+    <span class="gap"></span>
+    <strong>Drop a recording here</strong>
+    <span>or click to choose a pcap or pcapng file. It stays on this computer.</span>
+  </label>
+</header>
+
+<main>
+  <section id="result" hidden>
+    <div class="head">
+      <p id="about"></p>
+      <div class="when" role="group" aria-label="When is it read?">
+        <button type="button" data-when="today" aria-pressed="true">Today</button>
+        <button type="button" data-when="later" aria-pressed="false">With a quantum computer</button>
+      </div>
+    </div>
+    <h2 id="sum" aria-live="polite"></h2>
+    <div class="trays" id="trays"></div>
+    <div id="list"></div>
+  </section>
+  <p id="wrong" role="alert" hidden></p>
+
+  <section class="how web">
+    <h2>Make a recording</h2>
+    <div>
+      <div>
+        <h3>Watch your own computer instead</h3>
+        <p>The program does the same live and also shows <em>which</em> of your programs it was. It runs on Windows 11 and Linux, installs nothing and needs no driver. <a href="https://github.com/vladimir120307-droid/readable-later/releases/latest">Download</a></p>
+      </div>
+      <div>
+        <h3>Windows, in a terminal as administrator</h3>
+        <pre>pktmon start --capture --comp nics --pkt-size 0
+pktmon stop
+pktmon etl2pcap PktMon.etl</pre>
+        <p>Use your programs between the first and the second line. Then drop <code>PktMon.pcapng</code> above.</p>
+      </div>
+      <div>
+        <h3>Linux and macOS</h3>
+        <pre>sudo tcpdump -w mail.pcap</pre>
+        <p>Stop it with Ctrl+C. Recordings of Wireshark work as well.</p>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <p class="web">The page is not allowed to connect to any other server, its <code>Content-Security-Policy</code> says so. <a href="https://github.com/vladimir120307-droid/readable-later">Source code</a></p>
+    <p>“Sealed” means that both sides used a key exchange that withstands all attacks known today, quantum computers included. Who talked to whom, when and how much can always be seen.</p>
+  </footer>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>
