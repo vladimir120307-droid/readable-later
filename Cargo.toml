@@ -2,7 +2,6 @@
 name = "readable-later"
 version = "1.0.0"
 edition = "2021"
-rust-version = "1.82"
 description = "Shows which of your programs send mail that a quantum computer can open later"
 license = "MIT"
 repository = "https://github.com/vladimir120307-droid/readable-later"
