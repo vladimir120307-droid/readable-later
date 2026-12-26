@@ -74,9 +74,6 @@ extern "system" fn arrived(context: *mut c_void, d: *const Descriptor) {
         3 => 101,
         _ => return,
     };
-    if std::env::var_os("READABLE_LATER_DEBUG").is_some() {
-        eprintln!("group {} n {} dir {} kind {} part {} edge {} length {}", word(0), word(10), word(12), word(14), word(16), word(18), d.length);
-    }
     let packet = unsafe { std::slice::from_raw_parts(d.data.add(d.packet as usize), d.length as usize) };
     let time = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0.0, |t| t.as_secs_f64());
     if let Ok(mut watch) = watch.lock() {
