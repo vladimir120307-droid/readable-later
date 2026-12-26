@@ -16,7 +16,8 @@ jobs:
           - { os: ubuntu-latest, name: linux, target: x86_64-unknown-linux-musl }
           - { os: ubuntu-24.04-arm, name: linux-arm64, target: aarch64-unknown-linux-musl }
           - { os: windows-latest, name: windows, target: x86_64-pc-windows-msvc }
-          - { os: macos-latest, name: macos, target: aarch64-apple-darwin }
+          # there is seldom a free Mac with an M processor, so its half is only built here
+          - { os: macos-15-intel, name: macos, target: x86_64-apple-darwin }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -32,6 +33,15 @@ jobs:
       - name: Watch a real program
         if: matrix.name != 'macos'
         run: python3 tests/live.py target/${{ matrix.target }}/release/readable-later || python tests/live.py target/${{ matrix.target }}/release/readable-later
+      - name: One program for both kinds of Mac
+        if: matrix.name == 'macos'
+        run: |
+          rustup target add aarch64-apple-darwin
+          cargo build --release --target aarch64-apple-darwin
+          lipo -create -output both target/{x86_64,aarch64}-apple-darwin/release/readable-later
+          codesign --force --sign - both && mv both target/${{ matrix.target }}/release/readable-later
+          lipo -archs target/${{ matrix.target }}/release/readable-later
+          target/${{ matrix.target }}/release/readable-later tests/recordings/local.pcap
       - name: Pack it
         run: |
           mkdir readable-later dist && cp README.md LICENSE readable-later/
